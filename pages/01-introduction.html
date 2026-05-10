@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Introduction - Kafka Tutorial</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header>
+    <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+    <div class="logo"><span>Kafka</span> Tutorial</div>
+  </header>
+
+  <aside class="sidebar">
+    <nav></nav>
+  </aside>
+
+  <main>
+    <h1>Introduction to Kafka</h1>
+    <p class="subtitle">What is Apache Kafka and why you should care</p>
+
+    <h2>What is Kafka?</h2>
+    <p>Apache Kafka is a distributed event streaming platform capable of handling trillions of events a day. Initially conceived at LinkedIn, it is now an open-source project under the Apache Software Foundation.</p>
+
+    <p>At its core, Kafka provides:</p>
+    <ul>
+      <li><strong>Publish &amp; subscribe</strong> to streams of records — similar to a message queue or enterprise messaging system.</li>
+      <li><strong>Durable storage</strong> — records are persisted on disk and replicated across the cluster for fault tolerance.</li>
+      <li><strong>Stream processing</strong> — process streams of events in real time.</li>
+    </ul>
+
+    <h2>Core Concepts</h2>
+
+    <h3>Event</h3>
+    <p>An event records the fact that "something happened" in the world. It is also called a record or message. Events are key-value pairs with a timestamp.</p>
+
+    <h3>Topic</h3>
+    <p>A topic is a category or feed name to which records are published. Topics are multi-subscriber — many consumers can read from the same topic.</p>
+
+    <h3>Partition</h3>
+    <p>Topics are split into partitions. Each partition is an ordered, immutable sequence of records. Partitions enable parallelism.</p>
+
+    <h3>Producer</h3>
+    <p>A producer publishes events to a topic. Producers decide which partition each event goes to (round-robin or by key).</p>
+
+    <h3>Consumer</h3>
+    <p>A consumer subscribes to one or more topics and reads events. Consumers work in consumer groups for load balancing.</p>
+
+    <h3>Broker</h3>
+    <p>A Kafka server is called a broker. A cluster is composed of multiple brokers for scalability and fault tolerance.</p>
+
+    <h2>Why Kafka?</h2>
+    <ul>
+      <li><strong>Scalability</strong> — handle millions of messages per second.</li>
+      <li><strong>Durability</strong> — data is persisted and replicated.</li>
+      <li><strong>Speed</strong> — sub-10ms latency for most use cases.</li>
+      <li><strong>Ecosystem</strong> — Kafka Connect, Kafka Streams, ksqlDB, and many client libraries.</li>
+    </ul>
+
+    <h2>When to use Kafka</h2>
+    <ul>
+      <li>Event-driven microservices</li>
+      <li>Log aggregation and monitoring</li>
+      <li>Change data capture (CDC)</li>
+      <li>Stream processing / real-time analytics</li>
+      <li>Messaging between decoupled systems</li>
+    </ul>
+
+    <div class="page-nav" id="page-nav"></div>
+  </main>
+
+  <footer>
+    <p>Apache Kafka Tutorial &mdash; Built with &hearts;</p>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    buildSidebar();
+    buildPageNav('01');
+  </script>
+</body>
+</html>

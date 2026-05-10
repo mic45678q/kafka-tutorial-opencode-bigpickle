@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Advanced - Kafka Tutorial</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header>
+    <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+    <div class="logo"><span>Kafka</span> Tutorial</div>
+  </header>
+
+  <aside class="sidebar">
+    <nav></nav>
+  </aside>
+
+  <main>
+    <h1>Advanced Topics</h1>
+    <p class="subtitle">Kafka Streams, Connect, and production best practices</p>
+
+    <h2>Kafka Connect</h2>
+    <p>Kafka Connect is a framework for streaming data between Kafka and other systems (databases, S3, Elasticsearch, etc.) without writing code.</p>
+
+    <pre><code># Example: Sink connector to Elasticsearch (via API, or connector config)
+{
+  "name": "elasticsearch-sink",
+  "config": {
+    "connector.class": "io.confluent.connect.elasticsearch.ElasticsearchSinkConnector",
+    "tasks.max": "1",
+    "topics": "my-topic",
+    "connection.url": "http://localhost:9200"
+  }
+}</code></pre>
+
+    <h2>Kafka Streams</h2>
+    <p>Kafka Streams is a Java/Scala library for building stream processing applications. It runs as a library — no separate cluster needed.</p>
+
+    <p>Key concepts:</p>
+    <ul>
+      <li><strong>Stream</strong> — an unbounded sequence of records</li>
+      <li><strong>Table</strong> — a changelog stream (latest value per key)</li>
+      <li><strong>KTable</strong> — a table backed by a compacted topic</li>
+      <li><strong>State store</strong> — local state for operations like aggregations and joins</li>
+    </ul>
+
+    <h2>Exactly-Once Semantics (EOS)</h2>
+    <p>Kafka supports exactly-once semantics between producers and consumers when configured correctly:</p>
+
+    <pre><code># Producer config for exactly-once
+producer_conf = {
+    'bootstrap.servers': 'localhost:9092',
+    'enable.idempotence': True,
+    'acks': 'all',
+    'transactional.id': 'my-transactional-id'
+}
+
+producer = Producer(producer_conf)
+producer.init_transactions()
+producer.begin_transaction()
+producer.produce('topic', value=b'data')
+producer.commit_transaction()</code></pre>
+
+    <h2>Production Best Practices</h2>
+    <ul>
+      <li><strong>Monitor</strong> — track consumer lag, broker metrics, request rates</li>
+      <li><strong>Right-size partitions</strong> — aim for 10–50 MB/s per partition throughput</li>
+      <li><strong>Use replication</strong> — set <code>replication.factor &gt;= 3</code> in production</li>
+      <li><strong>Secure Kafka</strong> — use SSL/TLS and SASL authentication</li>
+      <li><strong>Back up</strong> — use MirrorMaker or Confluent replicator for cross-cluster replication</li>
+    </ul>
+
+    <div class="page-nav" id="page-nav"></div>
+  </main>
+
+  <footer>
+    <p>Apache Kafka Tutorial &mdash; Built with &hearts;</p>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    buildSidebar();
+    buildPageNav('06');
+  </script>
+</body>
+</html>

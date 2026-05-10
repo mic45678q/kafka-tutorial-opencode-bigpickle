@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Topics - Kafka Tutorial</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header>
+    <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+    <div class="logo"><span>Kafka</span> Tutorial</div>
+  </header>
+
+  <aside class="sidebar">
+    <nav></nav>
+  </aside>
+
+  <main>
+    <h1>Topics, Partitions &amp; Replication</h1>
+    <p class="subtitle">How Kafka organizes and stores data</p>
+
+    <h2>What is a Topic?</h2>
+    <p>A topic is a logical channel to which producers write and from which consumers read. Think of it like a table in a database — except Kafka topics are append-only logs.</p>
+
+    <h2>Partitions</h2>
+    <p>Each topic is split into <strong>partitions</strong>. Partitions are the unit of parallelism:</p>
+    <ul>
+      <li>Messages within a partition are strictly ordered</li>
+      <li>Each partition can be consumed by only one consumer in a consumer group at a time</li>
+      <li>More partitions = higher throughput (but also more overhead)</li>
+    </ul>
+
+    <pre><code># Create a topic with 3 partitions
+bin/kafka-topics.sh --create \
+  --topic my-topic \
+  --bootstrap-server localhost:9092 \
+  --partitions 3 \
+  --replication-factor 1
+
+# Describe a topic to see details
+bin/kafka-topics.sh --describe \
+  --topic my-topic \
+  --bootstrap-server localhost:9092</code></pre>
+
+    <h2>Replication</h2>
+    <p>Each partition can be replicated across multiple brokers. One broker is the <strong>leader</strong>, others are <strong>followers</strong>. If the leader fails, a follower takes over automatically.</p>
+
+    <p>Set the replication factor when creating the topic:</p>
+
+    <pre><code># Requires at least 3 brokers to run
+bin/kafka-topics.sh --create \
+  --topic replicated-topic \
+  --bootstrap-server localhost:9092 \
+  --partitions 3 \
+  --replication-factor 3</code></pre>
+
+    <h2>Key Topic Configurations</h2>
+    <ul>
+      <li><strong>retention.ms</strong> — how long to keep messages (default: 7 days)</li>
+      <li><strong>retention.bytes</strong> — maximum size before deleting old data</li>
+      <li><strong>min.insync.replicas</strong> — minimum replicas that must acknowledge writes</li>
+      <li><strong>cleanup.policy</strong> — <code>delete</code> (default) or <code>compact</code> (keep latest per key)</li>
+    </ul>
+
+    <div class="note">
+      <strong>Tip:</strong> Use <code>cleanup.policy=compact</code> for topics where you only need the latest value for each key (e.g., a changelog).
+    </div>
+
+    <div class="page-nav" id="page-nav"></div>
+  </main>
+
+  <footer>
+    <p>Apache Kafka Tutorial &mdash; Built with &hearts;</p>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    buildSidebar();
+    buildPageNav('03');
+  </script>
+</body>
+</html>

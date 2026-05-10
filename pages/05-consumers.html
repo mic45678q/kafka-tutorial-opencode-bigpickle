@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consumers - Kafka Tutorial</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header>
+    <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+    <div class="logo"><span>Kafka</span> Tutorial</div>
+  </header>
+
+  <aside class="sidebar">
+    <nav></nav>
+  </aside>
+
+  <main>
+    <h1>Consumers</h1>
+    <p class="subtitle">Reading messages from Kafka with Python</p>
+
+    <h2>Basic Consumer</h2>
+    <pre><code>from confluent_kafka import Consumer
+
+conf = {
+    'bootstrap.servers': 'localhost:9092',
+    'group.id': 'my-group',
+    'auto.offset.reset': 'earliest'
+}
+
+consumer = Consumer(conf)
+consumer.subscribe(['my-topic'])
+
+try:
+    while True:
+        msg = consumer.poll(timeout=1.0)
+        if msg is None:
+            continue
+        if msg.error():
+            print(f"Consumer error: {msg.error()}")
+            continue
+
+        print(f"Received: key={msg.key()} value={msg.value()}")
+except KeyboardInterrupt:
+    pass
+finally:
+    consumer.close()</code></pre>
+
+    <h2>Consumer Groups</h2>
+    <p>Consumers with the same <code>group.id</code> form a consumer group. Partitions are distributed among members so each partition is read by exactly one consumer in the group.</p>
+
+    <p>If a consumer crashes, its partitions are re-assigned to the remaining members (rebalancing).</p>
+
+    <h2>Committing Offsets</h2>
+    <p>Kafka tracks which messages each consumer group has read via <strong>offsets</strong>:</p>
+
+    <ul>
+      <li><strong>Auto commit (default)</strong> — commits every <code>auto.commit.interval.ms</code> (5s)</li>
+      <li><strong>Manual commit</strong> — you control when offsets are saved</li>
+    </ul>
+
+    <pre><code># Manual commit example
+msg = consumer.poll(1.0)
+if msg is not None:
+    process_message(msg)
+    consumer.commit(msg)  # commit this message's offset</code></pre>
+
+    <h2>Consumer Configuration</h2>
+    <ul>
+      <li><strong>auto.offset.reset</strong> — <code>earliest</code> (from beginning) or <code>latest</code> (new messages only)</li>
+      <li><strong>enable.auto.commit</strong> — <code>true</code> (auto) or <code>false</code> (manual)</li>
+      <li><strong>max.poll.interval.ms</strong> — max time between polls before consumer is considered dead</li>
+      <li><strong>fetch.min.bytes</strong> — minimum data to fetch per request</li>
+    </ul>
+
+    <div class="note">
+      <strong>Tip:</strong> Use manual commits when you want "at-least-once" processing — commit after you've successfully processed the message.
+    </div>
+
+    <div class="page-nav" id="page-nav"></div>
+  </main>
+
+  <footer>
+    <p>Apache Kafka Tutorial &mdash; Built with &hearts;</p>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    buildSidebar();
+    buildPageNav('05');
+  </script>
+</body>
+</html>

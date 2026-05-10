@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Producers - Kafka Tutorial</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+  <header>
+    <button class="menu-toggle" aria-label="Menu">&#9776;</button>
+    <div class="logo"><span>Kafka</span> Tutorial</div>
+  </header>
+
+  <aside class="sidebar">
+    <nav></nav>
+  </aside>
+
+  <main>
+    <h1>Producers</h1>
+    <p class="subtitle">Writing Kafka producers in Python</p>
+
+    <h2>Installing the Python Client</h2>
+    <p>We'll use the <code>confluent-kafka</code> library, which wraps the high-performance librdkafka C library:</p>
+
+    <pre><code>pip install confluent-kafka</code></pre>
+
+    <h2>Basic Producer</h2>
+    <pre><code>from confluent_kafka import Producer
+
+conf = {
+    'bootstrap.servers': 'localhost:9092',
+    'client.id': 'python-producer'
+}
+
+producer = Producer(conf)
+
+# Delivery callback
+def delivery_report(err, msg):
+    if err is not None:
+        print(f"Delivery failed: {err}")
+    else:
+        print(f"Delivered to {msg.topic()} [{msg.partition()}]")
+
+# Send messages
+for i in range(10):
+    producer.produce(
+        'my-topic',
+        key=str(i).encode(),
+        value=f"Message {i}".encode(),
+        callback=delivery_report
+    )
+
+# Wait for all messages to be delivered
+producer.flush()</code></pre>
+
+    <h2>Sending with a Key</h2>
+    <p>Messages with the same key always go to the same partition. This guarantees ordering for that key:</p>
+
+    <pre><code>import json
+
+data = {"user_id": 42, "action": "login"}
+producer.produce(
+    'user-events',
+    key=str(data["user_id"]).encode(),
+    value=json.dumps(data).encode()
+)
+producer.flush()</code></pre>
+
+    <h2>Producer Configuration</h2>
+    <ul>
+      <li><strong>acks</strong> — <code>0</code> (fire and forget), <code>1</code> (leader ack), <code>all</code> (all replicas ack)</li>
+      <li><strong>compression.type</strong> — <code>gzip</code>, <code>snappy</code>, <code>lz4</code>, <code>zstd</code></li>
+      <li><strong>linger.ms</strong> — how long to wait for more messages before sending a batch</li>
+      <li><strong>batch.size</strong> — max size of a batch in bytes</li>
+    </ul>
+
+    <div class="note">
+      <strong>Best practice:</strong> Set <code>acks=all</code> and enable <code>enable.idempotence=true</code> for safe, exactly-once semantics.
+    </div>
+
+    <div class="page-nav" id="page-nav"></div>
+  </main>
+
+  <footer>
+    <p>Apache Kafka Tutorial &mdash; Built with &hearts;</p>
+  </footer>
+
+  <script src="../assets/js/main.js"></script>
+  <script>
+    buildSidebar();
+    buildPageNav('04');
+  </script>
+</body>
+</html>
